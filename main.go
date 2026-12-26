@@ -1,3 +1,4 @@
+// Webhook Test logs incoming webhook requests.
 package main
 
 import (
@@ -48,9 +49,9 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 }
 
-func healthzHandler(w http.ResponseWriter, r *http.Request) {
+func healthzHandler(w http.ResponseWriter, _ *http.Request) {
 	w.WriteHeader(http.StatusOK)
-	w.Write([]byte("Webhook Test Server is healthy\nVersion: " + version))
+	_, _ = w.Write([]byte("Webhook Test Server is healthy\nVersion: " + version))
 }
 
 func main() {
