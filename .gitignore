@@ -1,1 +1,14 @@
 .DS_Store
+.idea/
+.vscode/
+
+.env*
+!.env.example
+
+/webhook-test
+/build/
+/dist/
+/.cache/
+coverage/
+coverage.out
+*.test
