@@ -2,11 +2,14 @@
 package main
 
 import (
-	"encoding/json"
+	"errors"
 	"io"
 	"log"
 	"net/http"
+	"time"
 )
+
+const maxBodyBytes = 1 << 20
 
 var version = "1.1.2"
 
@@ -16,36 +19,24 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	headers := make(map[string][]string)
-	for key, values := range r.Header {
-		headers[key] = values
-	}
-
-	body, err := io.ReadAll(r.Body)
+	body := http.MaxBytesReader(w, r.Body, maxBodyBytes)
+	defer func() { _ = body.Close() }()
+	n, err := io.Copy(io.Discard, body)
 	if err != nil {
-		http.Error(w, "Failed to read request body", http.StatusInternalServerError)
+		if _, ok := errors.AsType[*http.MaxBytesError](err); ok {
+			http.Error(w, "Request body too large", http.StatusRequestEntityTooLarge)
+		} else {
+			http.Error(w, "Failed to read request body", http.StatusInternalServerError)
+		}
 		return
 	}
 
-	headersJSON, err := json.MarshalIndent(headers, "", "  ")
-	if err != nil {
-		log.Println("Failed to marshal headers:", err)
+	// Webhook senders can put secrets in custom headers and arbitrary body formats.
+	headers := make(map[string]string, len(r.Header))
+	for key := range r.Header {
+		headers[key] = "[REDACTED]"
 	}
-
-	var prettyBody string
-	var jsonBody interface{}
-	if err := json.Unmarshal(body, &jsonBody); err != nil {
-		prettyBody = string(body)
-	} else {
-		prettyBodyBytes, err := json.MarshalIndent(jsonBody, "", "  ")
-		if err != nil {
-			prettyBody = string(body)
-		} else {
-			prettyBody = string(prettyBodyBytes)
-		}
-	}
-
-	log.Printf("Received webhook:\nHeaders:\n%s\nBody:\n%s\n", headersJSON, prettyBody)
+	log.Printf("Received webhook: headers=%q body_bytes=%d", headers, n)
 	w.WriteHeader(http.StatusOK)
 }
 
@@ -55,12 +46,22 @@ func healthzHandler(w http.ResponseWriter, _ *http.Request) {
 }
 
 func main() {
-	http.HandleFunc("/", webhookHandler)
-	http.HandleFunc("/healthz", healthzHandler)
+	mux := http.NewServeMux()
+	mux.HandleFunc("/", webhookHandler)
+	mux.HandleFunc("/healthz", healthzHandler)
+	server := &http.Server{
+		Addr:              ":8080",
+		Handler:           mux,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		WriteTimeout:      20 * time.Second,
+		IdleTimeout:       60 * time.Second,
+		MaxHeaderBytes:    32 << 10,
+	}
 
 	log.Printf("Starting server version %s...", version)
 	log.Println("Server is listening on port 8080...")
-	if err := http.ListenAndServe(":8080", nil); err != nil {
+	if err := server.ListenAndServe(); err != nil {
 		log.Fatal("ListenAndServe:", err)
 	}
 }

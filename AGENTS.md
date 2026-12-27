@@ -1,6 +1,6 @@
 # webhook-test
 
-Go HTTP server for testing webhook delivery. `main.go` handles requests; `Dockerfile` and `helm/webhook-test/` describe deployment. The server logs request headers and bodies, so use only synthetic data for QA.
+Go HTTP server for testing webhook delivery. `main.go` handles requests; `Dockerfile` and `helm/webhook-test/` describe deployment. The server logs request metadata only. Use only synthetic data for QA.
 
 ## Validation
 

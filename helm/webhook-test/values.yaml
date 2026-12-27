@@ -1,2 +1,18 @@
 image:
-  tag: 1.1.0
+  repository: ghcr.io/soli0222/webhook-test
+  tag: "1.2.1"
+
+automountServiceAccountToken: false
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
+  runAsGroup: 65532
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]
+  readOnlyRootFilesystem: true
