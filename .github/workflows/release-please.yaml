@@ -18,7 +18,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: Soli0222/shared-workflows/.github/workflows/release-please.yaml@v2.0.0
+    uses: Soli0222/shared-workflows/.github/workflows/release-please.yaml@v2.1.0
   docker:
     needs: release
     if: needs.release.outputs.release-created == 'true'
