@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.2](https://github.com/Soli0222/webhook-test/compare/v1.2.1...v1.2.2) (2027-01-02)
+
+
+### バグ修正・依存関係の更新
+
+* bound webhook requests and redact logs ([#103](https://github.com/Soli0222/webhook-test/issues/103)) ([0c89c68](https://github.com/Soli0222/webhook-test/commit/0c89c684176baffdfd134501b262cb160e2dad12))
+
 ## [1.2.1](https://github.com/Soli0222/webhook-test/compare/v1.2.0...v1.2.1) (2026-10-16)
 
 
